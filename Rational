@@ -1,0 +1,172 @@
+#include <iostream>
+#include <typeinfo>
+#include <vector>
+#include <string>
+#include <fstream>
+
+class Rational {
+  private:
+    int num;
+    int denum;
+  public:
+    Rational() : num(0), denum(1) {}
+    Rational(int _num) : num(_num), denum(1) {}
+    Rational(int _num, int _denum) : num(_num),  denum(_denum) {
+        if (denum == 0) {
+            std::cout << "Error.Denum can not be 0" << std::endl;
+            std::exit;
+        }
+    
+        if (denum < 0)
+        {
+           num = -num;
+           denum = -denum;
+        }
+        int max = 0;
+        for (int i = 1; i <= num + denum; ++i)
+        {
+            if (num % i == 0 && denum % i == 0) {
+                max = i;
+            }
+        }
+
+        num /= max;
+        denum /= max;  
+    }
+    friend Rational& operator+=(Rational& lhs, Rational& rhs);
+    friend Rational& operator-=(Rational& lhs, Rational& rhs);
+    friend Rational& operator*=(Rational& lhs, Rational& rhs);
+    friend Rational& operator/=(Rational& lhs, Rational& rhs);
+    friend bool operator==(const Rational& lhs, const Rational& rhs);
+    friend bool operator!=(const Rational& lhs, const Rational& rhs);
+    friend bool operator<(const Rational& lhs, const Rational& rhs);
+    friend bool operator<=(const Rational& lhs, const Rational& rhs);
+    friend bool operator>(const Rational& lhs, const Rational& rhs);
+    friend bool operator>=(const Rational& lhs, const Rational& rhs);
+
+    Rational(const Rational& c) {
+        num = c.num;
+        denum = c.denum;
+    }
+    Rational(Rational&& m) {}
+    Rational& operator=(Rational& c){
+        if (this != &c) {
+            num = c.num;
+            denum = c.denum;
+        }
+    }
+    Rational& operator=(Rational&& m){}
+
+    ~Rational() {
+        std::cout << "Dtor" << std::endl;
+    }
+
+    Rational operator+ () const {
+        return (*this);
+    }
+
+    Rational operator- () const {
+       return Rational(-num, denum);
+    }
+
+    Rational& operator++() {
+        num = num + denum;
+        return *this;
+    }
+
+   Rational operator++(int) {
+      Rational a = *this;
+      num = num + denum;
+      return a;
+   }
+
+   Rational& operator--() {
+     num = num - denum;
+     return *this;
+   }
+
+   Rational operator--(int) {
+     Rational a = *this;
+     num = num - denum;
+     return a;
+   }
+
+   Rational& operator+=(Rational& oth) {
+       num = num * oth.denum + oth.num * denum;
+       denum = denum * oth.denum;
+
+       return *this;
+   }
+
+   Rational& operator-=(Rational& oth) {
+       num = num * oth.denum - oth.num * denum;
+       denum = denum * oth.denum;
+
+       return *this;
+   }
+
+   Rational& operator*=(Rational& oth) {
+      num = num * oth.num;
+      denum = denum * oth.denum;
+      
+      return *this;
+   }
+
+   Rational& operator/=(Rational& oth) {
+      num = num * oth.denum;
+      denum = denum * oth.num;
+      return *this;
+   }
+};
+
+Rational& operator+=(Rational& lhs, Rational& rhs) {
+    lhs.num = lhs.num * rhs.denum + rhs.num * lhs.denum;
+    lhs.denum = lhs.denum * rhs.denum;
+    
+    return lhs;
+}
+
+
+Rational& operator-=(Rational& lhs, Rational& rhs) {
+    lhs.num = lhs.num * rhs.denum - rhs.num * lhs.denum;
+    lhs.denum = lhs.denum * lhs.num;
+
+    return lhs;
+}
+
+Rational& operator*=(Rational& lhs, Rational& rhs) {
+    lhs.num = lhs.num * rhs.num;
+    lhs.denum = lhs.denum * rhs.denum;
+
+    return lhs;
+}
+
+Rational& operator/=(Rational& lhs, Rational& rhs) {
+    lhs.num = lhs.num * rhs.denum;
+    lhs.denum = lhs.denum * rhs.num;
+    return lhs;
+}
+
+bool operator==(const Rational& lhs, const Rational& rhs) {
+    return lhs.num * rhs.denum == lhs.denum * rhs.num;
+}
+
+bool operator!=(const Rational& lhs, const Rational& rhs) {
+    return lhs.num * rhs.denum != lhs.denum * rhs.num;
+}
+
+bool operator>(const Rational& lhs, const Rational& rhs) {
+    return lhs.num * rhs.denum > lhs.denum * rhs.num;
+}
+
+bool operator>=(const Rational& lhs, const Rational& rhs) {
+    return lhs.num * rhs.denum >= lhs.denum * rhs.num;
+}
+
+bool operator<(const Rational& lhs, const Rational& rhs) {
+    return lhs.num * rhs.denum < lhs.denum * rhs.num;
+}
+
+bool operator<=(const Rational& lhs, const Rational& rhs) {
+    return lhs.num * rhs.denum <= lhs.denum * rhs.num;
+}
